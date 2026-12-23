@@ -14,6 +14,9 @@ import 'package:proxypin/network/http/http.dart';
 import 'package:proxypin/ui/mobile/analysis/analysis_page.dart';
 
 /// 把测试里的默认方块字体换成真字体，截图才有参考价值。
+///
+/// 界面里 endpoint 路径和差异路径用的是 monospace，测试环境没有这个字体族，
+/// 不显式注册就会渲染成方块，所以同一个字体也要注册到 'monospace' 名下。
 Future<void> _loadFonts() async {
   var root = Platform.environment['FLUTTER_ROOT'];
   if (root == null) {
@@ -23,18 +26,31 @@ Future<void> _loadFonts() async {
   if (!dir.existsSync()) {
     return;
   }
-  var loader = FontLoader('Roboto');
-  var loaded = false;
-  for (var name in ['Roboto-Regular.ttf', 'Roboto-Medium.ttf', 'Roboto-Bold.ttf']) {
-    var file = File('${dir.path}/$name');
-    if (file.existsSync()) {
-      var bytes = await file.readAsBytes();
-      loader.addFont(Future.value(ByteData.view(Uint8List.fromList(bytes).buffer)));
-      loaded = true;
+
+  Future<void> load(String family, List<String> candidates) async {
+    var loader = FontLoader(family);
+    var loaded = false;
+    for (var name in candidates) {
+      var file = File('${dir.path}/$name');
+      if (file.existsSync()) {
+        var bytes = await file.readAsBytes();
+        loader.addFont(Future.value(ByteData.view(Uint8List.fromList(bytes).buffer)));
+        loaded = true;
+      }
+    }
+    if (loaded) {
+      await loader.load();
     }
   }
-  if (loaded) {
-    await loader.load();
+
+  var sans = ['Roboto-Regular.ttf', 'Roboto-Medium.ttf', 'Roboto-Bold.ttf'];
+  var mono = ['RobotoMono-Regular.ttf', 'RobotoMono-Medium.ttf'];
+
+  await load('Roboto', sans);
+  await load('monospace', mono);
+  if (!File('${dir.path}/RobotoMono-Regular.ttf').existsSync()) {
+    // 没有等宽字体时用同一套 Roboto，至少字是看得见的
+    await load('monospace', sans);
   }
 }
 
