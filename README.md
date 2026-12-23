@@ -1,3 +1,5 @@
+> **This repository is a fork build.** It is based on [ProxyPin](https://github.com/wanghongenpin/proxypin) 1.4.2 by Hongen Wang, used under the Apache License 2.0. Changes in this build: the app no longer ships a shared root CA with its private key (it generates a per-device CA on first run and shows its fingerprint), and it adds an API analysis screen that groups traffic by endpoint, infers the JSON shape, compares two responses and exports a readable description. This build is not published by the upstream author. The upstream README follows below.
+
 # ProxyPin
 
 English | [中文](README_CN.md)
