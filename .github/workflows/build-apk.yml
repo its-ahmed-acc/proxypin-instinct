@@ -43,6 +43,8 @@ jobs:
         run: flutter test --exclude-tags golden --reporter expanded
 
       - name: Render golden screenshots
+        # the test step fails on the 12 known upstream failures, so this must run anyway
+        if: always()
         continue-on-error: true
         run: flutter test --tags golden --update-goldens --reporter expanded
 
